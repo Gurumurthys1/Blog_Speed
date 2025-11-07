@@ -1,0 +1,21 @@
+{
+  "name": "blogspeed-mern",
+  "version": "1.0.0",
+  "description": "AI-powered blog platform for instant SEO + AEO growth",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "client": "npm run dev --prefix client",
+    "server": "npm run dev --prefix server",
+    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "install-client": "npm install --prefix client",
+    "install-server": "npm install --prefix server",
+    "install-all": "npm install && npm run install-client && npm run install-server",
+    "build": "npm run build --prefix client",
+    "start": "npm start --prefix server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
