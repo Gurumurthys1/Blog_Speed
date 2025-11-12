@@ -6,6 +6,8 @@ import cookieParser from 'cookie-parser';
 import dotenv from 'dotenv';
 import rateLimit from 'express-rate-limit';
 
+import { ensureAdminUser } from './utils/ensureAdminUser.js';
+
 // Load environment variables
 dotenv.config();
 
@@ -13,6 +15,11 @@ dotenv.config();
 import authRoutes from './routes/auth.js';
 import onboardingRoutes from './routes/onboarding.js';
 import blogRoutes from './routes/blog.js';
+import crawlerRoutes from './routes/crawler.js';
+import adminRoutes from './routes/admin.js';
+
+// Import services
+import { initPinecone } from './services/vectorDB.js';
 
 const app = express();
 
@@ -45,6 +52,8 @@ const connectDB = async () => {
   try {
     const conn = await mongoose.connect(process.env.MONGODB_URI);
     console.log(`✅ MongoDB Connected: ${conn.connection.host}`);
+
+    await ensureAdminUser();
   } catch (error) {
     console.error(`❌ Error: ${error.message}`);
     process.exit(1);
@@ -53,10 +62,17 @@ const connectDB = async () => {
 
 connectDB();
 
+// Initialize Vector DB
+initPinecone().catch((err) => {
+  console.warn('⚠️  Vector DB initialization failed:', err.message);
+});
+
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/onboarding', onboardingRoutes);
 app.use('/api/blogs', blogRoutes);
+app.use('/api/crawler', crawlerRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Health check route
 app.get('/api/health', (req, res) => {

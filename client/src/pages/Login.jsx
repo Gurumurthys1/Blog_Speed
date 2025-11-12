@@ -16,9 +16,15 @@ const Login = () => {
     setLoading(true);
 
     try {
-      await login(email, password);
+      const userData = await login(email, password);
       toast.success('Login successful!');
-      navigate('/dashboard');
+      
+      // Redirect based on onboarding status
+      if (userData.isOnboarded) {
+        navigate('/dashboard');
+      } else {
+        navigate('/onboarding');
+      }
     } catch (error) {
       toast.error(error.response?.data?.message || 'Login failed');
     } finally {

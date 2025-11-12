@@ -51,6 +51,29 @@ const OnboardingRoute = ({ children }) => {
   return children;
 };
 
+// Smart Home Route - redirects based on user state
+const HomeRoute = () => {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Navigate to="/login" />;
+  }
+
+  if (!user.isOnboarded) {
+    return <Navigate to="/onboarding" />;
+  }
+
+  return <Navigate to="/dashboard" />;
+};
+
 function App() {
   return (
     <AuthProvider>
@@ -84,7 +107,7 @@ function App() {
                 </OnboardingRoute>
               }
             />
-            <Route path="/" element={<Navigate to="/dashboard" />} />
+            <Route path="/" element={<HomeRoute />} />
           </Routes>
         </div>
       </Router>
