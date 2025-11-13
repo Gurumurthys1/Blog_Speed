@@ -6,11 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "nodemon server.js",
-    "start": "node server.js",
-    "test:ai": "node test-ai-services.js",
-    "test:ai:mock": "node test-ai-services-mock.js",
-    "test:ai:examples": "node test-ai-services.js --examples",
-    "test:ai:endpoints": "node test-ai-services-mock.js --endpoints"
+    "start": "node server.js"
   },
   "dependencies": {
     "@pinecone-database/pinecone": "^6.1.3",

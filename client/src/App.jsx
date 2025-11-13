@@ -48,7 +48,9 @@ const OnboardingRoute = ({ children }) => {
     return <Navigate to="/login" />;
   }
 
-  if (!user.isOnboarded) {
+  // Only redirect to onboarding if user explicitly needs it
+  // This prevents existing users from being forced through onboarding
+  if (!user.isOnboarded && user.requiresOnboarding) {
     return <Navigate to="/onboarding" />;
   }
 

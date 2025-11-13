@@ -75,6 +75,35 @@ const blogSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    // Enhanced AI metadata
+    generationMetadata: {
+      topicBriefId: String,
+      generatedAt: Date,
+      wordCount: Number,
+      readingTime: Number,
+      tone: String,
+      targetKeywords: [String],
+      seoScore: Number,
+      readabilityScore: Number
+    },
+    // Schema markup for SEO
+    schemaMarkup: {
+      type: String, // JSON-LD schema
+    },
+    // Cover image metadata
+    coverImageAlt: String,
+    socialImages: {
+      facebook: String,
+      twitter: String,
+      linkedin: String,
+      instagram: String
+    },
+    // Publishing metadata
+    publishingNotes: String,
+    lastEditedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User'
+    },
   },
   {
     timestamps: true,

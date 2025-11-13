@@ -66,6 +66,7 @@ router.post(
           email: user.email,
           role: user.role,
           isOnboarded: user.isOnboarded,
+          requiresOnboarding: true, // New users need onboarding
         },
         token,
       });
@@ -140,6 +141,7 @@ router.post(
           email: user.email,
           role: user.role,
           isOnboarded: user.isOnboarded,
+          requiresOnboarding: false, // Existing users don't need onboarding
         },
         token,
       });
@@ -181,6 +183,7 @@ router.get('/me', protect, async (req, res) => {
       role: req.user.role,
       isOnboarded: req.user.isOnboarded,
       avatar: req.user.avatar,
+      requiresOnboarding: false, // Existing users don't need onboarding
     },
   });
 });
