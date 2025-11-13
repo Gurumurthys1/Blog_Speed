@@ -36,6 +36,9 @@ const onboardingDataSchema = new mongoose.Schema(
       type: [String],
       default: [],
     },
+    targetAudience: {
+      type: String,
+    },
     // Step 2: Branding & Content
     tone: {
       type: String,

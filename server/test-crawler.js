@@ -9,7 +9,7 @@ async function testCrawler() {
   console.log('🧪 Testing Crawler Functionality\n');
   console.log('='.repeat(50));
 
-  const testUrl = 'https://example.com';
+  const testUrl = 'https://www.microsoft.com';
   
   try {
     // Test 1: Crawl URL

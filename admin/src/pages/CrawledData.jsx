@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { apiClient } from '../services/apiClient';
 
 const CrawledData = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [loading, setLoading] = useState(true);
   const [crawledData, setCrawledData] = useState([]);
   const [pagination, setPagination] = useState({});
@@ -12,15 +13,47 @@ const CrawledData = () => {
     status: '',
   });
   const [currentPage, setCurrentPage] = useState(1);
+  const [selectedItem, setSelectedItem] = useState(null);
+  const [showDetails, setShowDetails] = useState(false);
+  const [companyFilter, setCompanyFilter] = useState(null);
+  const [companyName, setCompanyName] = useState('');
+  const [loadingCompanyName, setLoadingCompanyName] = useState(false);
 
   useEffect(() => {
-    fetchCrawledData({ page: currentPage, status: filters.status, search: filters.search });
-  }, [currentPage, filters.status]);
+    // Check if there's a userId parameter to filter by company
+    const userId = searchParams.get('userId');
+    if (userId) {
+      setCompanyFilter(userId);
+      fetchCompanyName(userId);
+    } else {
+      setCompanyFilter(null);
+      setCompanyName('');
+    }
+    fetchCrawledData({ page: currentPage, status: filters.status, search: filters.search, userId });
+  }, [currentPage, filters.status, searchParams]);
+
+  const fetchCompanyName = async (userId) => {
+    try {
+      setLoadingCompanyName(true);
+      const response = await apiClient.get(`/admin/companies/${userId}`);
+      if (response.data.success && response.data.data.onboarding) {
+        setCompanyName(response.data.data.onboarding.companyName || response.data.data.user.name);
+      } else {
+        setCompanyName(response.data.data.user.name);
+      }
+    } catch (error) {
+      console.error('Failed to fetch company name:', error);
+      setCompanyName('Unknown Company');
+    } finally {
+      setLoadingCompanyName(false);
+    }
+  };
 
   const fetchCrawledData = async ({
     page = currentPage,
     status = filters.status,
     search = filters.search,
+    userId = null,
   } = {}) => {
     try {
       setLoading(true);
@@ -36,11 +69,13 @@ const CrawledData = () => {
           limit: 20,
           ...(status && { status }),
           ...(search && { search }),
+          ...(userId && { userId }),
         },
       });
 
       setCrawledData(response.data.data);
       setPagination(response.data.pagination);
+      console.log('Crawled data response:', response.data); // Debug log
     } catch (error) {
       console.error('Fetch crawled data error:', error);
       if (error.response?.status === 401) {
@@ -73,6 +108,17 @@ const CrawledData = () => {
     }
   };
 
+  const handleViewDetails = async (item) => {
+    try {
+      const response = await apiClient.get(`/admin/crawled-data/${item._id}`);
+      setSelectedItem(response.data.data);
+      setShowDetails(true);
+    } catch (error) {
+      console.error('Fetch details error:', error);
+      alert('Failed to fetch crawled data details');
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-100">
@@ -88,20 +134,68 @@ const CrawledData = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex justify-between items-center">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Crawled Data</h1>
-              <p className="mt-1 text-sm text-gray-600">View and manage all crawled website data</p>
+              <h1 className="text-3xl font-bold text-gray-900">
+                Crawled Data
+                {companyFilter && (
+                  <span className="text-lg font-normal text-blue-600 ml-2">
+                    - {loadingCompanyName ? 'Loading...' : (companyName || 'Unknown Company')}
+                  </span>
+                )}
+              </h1>
+              <p className="mt-1 text-sm text-gray-600">
+                {companyFilter 
+                  ? `View crawled data for ${loadingCompanyName ? 'selected company' : (companyName || 'selected company')}` 
+                  : 'View and manage all crawled website data'
+                }
+              </p>
             </div>
-            <button
-              onClick={() => navigate('/dashboard')}
-              className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
-            >
-              ← Back to Dashboard
-            </button>
+            <div className="flex gap-3">
+              {companyFilter && (
+                <button
+                  onClick={() => navigate('/crawled-data')}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                >
+                  Clear Filter
+                </button>
+              )}
+              <button
+                onClick={() => navigate('/dashboard')}
+                className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
+              >
+                ← Back to Dashboard
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Statistics Summary */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+          <div className="bg-white rounded-lg shadow p-6">
+            <div className="text-2xl font-bold text-gray-900">{pagination.total || 0}</div>
+            <div className="text-sm text-gray-600">Total Pages Crawled</div>
+          </div>
+          <div className="bg-white rounded-lg shadow p-6">
+            <div className="text-2xl font-bold text-green-600">
+              {crawledData.filter(item => item.status === 'completed').length}
+            </div>
+            <div className="text-sm text-gray-600">Completed</div>
+          </div>
+          <div className="bg-white rounded-lg shadow p-6">
+            <div className="text-2xl font-bold text-yellow-600">
+              {crawledData.filter(item => item.status === 'processing').length}
+            </div>
+            <div className="text-sm text-gray-600">Processing</div>
+          </div>
+          <div className="bg-white rounded-lg shadow p-6">
+            <div className="text-2xl font-bold text-red-600">
+              {crawledData.filter(item => item.status === 'failed').length}
+            </div>
+            <div className="text-sm text-gray-600">Failed</div>
+          </div>
+        </div>
+
         {/* Filters */}
         <div className="bg-white rounded-lg shadow p-6 mb-6">
           <form onSubmit={handleSearch} className="space-y-4">
@@ -203,12 +297,20 @@ const CrawledData = () => {
                     {new Date(item.createdAt).toLocaleDateString()}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                    <button
-                      onClick={() => handleDelete(item._id)}
-                      className="text-red-600 hover:text-red-900"
-                    >
-                      Delete
-                    </button>
+                    <div className="flex gap-2 justify-end">
+                      <button
+                        onClick={() => handleViewDetails(item)}
+                        className="text-blue-600 hover:text-blue-900"
+                      >
+                        View
+                      </button>
+                      <button
+                        onClick={() => handleDelete(item._id)}
+                        className="text-red-600 hover:text-red-900"
+                      >
+                        Delete
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -245,6 +347,144 @@ const CrawledData = () => {
           </div>
         )}
       </div>
+
+      {/* Detailed View Modal */}
+      {showDetails && selectedItem && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-lg max-w-4xl w-full max-h-[90vh] overflow-hidden">
+            <div className="flex justify-between items-center p-6 border-b">
+              <h2 className="text-2xl font-bold text-gray-900">Crawled Data Details</h2>
+              <button
+                onClick={() => setShowDetails(false)}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            
+            <div className="p-6 overflow-y-auto max-h-[calc(90vh-120px)]">
+              <div className="space-y-6">
+                {/* Basic Info */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-sm font-medium text-gray-600">Title</label>
+                    <p className="text-gray-900 font-medium">{selectedItem.title}</p>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-600">Status</label>
+                    <div className="mt-1">
+                      <StatusBadge status={selectedItem.status} />
+                    </div>
+                  </div>
+                  <div className="md:col-span-2">
+                    <label className="text-sm font-medium text-gray-600">URL</label>
+                    <a
+                      href={selectedItem.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue-600 hover:underline block"
+                    >
+                      {selectedItem.url}
+                    </a>
+                  </div>
+                  {selectedItem.description && (
+                    <div className="md:col-span-2">
+                      <label className="text-sm font-medium text-gray-600">Description</label>
+                      <p className="text-gray-900">{selectedItem.description}</p>
+                    </div>
+                  )}
+                </div>
+
+                {/* Entities */}
+                {selectedItem.entities && (
+                  <div>
+                    <h3 className="text-lg font-medium text-gray-900 mb-3">Extracted Entities</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {Object.entries(selectedItem.entities).map(([key, values]) => (
+                        values && values.length > 0 && (
+                          <div key={key}>
+                            <label className="text-sm font-medium text-gray-600 capitalize">{key}</label>
+                            <div className="flex flex-wrap gap-1 mt-1">
+                              {values.slice(0, 5).map((value, index) => (
+                                <span
+                                  key={index}
+                                  className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full"
+                                >
+                                  {value}
+                                </span>
+                              ))}
+                              {values.length > 5 && (
+                                <span className="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-full">
+                                  +{values.length - 5} more
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        )
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Services */}
+                {selectedItem.services && selectedItem.services.length > 0 && (
+                  <div>
+                    <h3 className="text-lg font-medium text-gray-900 mb-3">Detected Services</h3>
+                    <div className="flex flex-wrap gap-2">
+                      {selectedItem.services.map((service, index) => (
+                        <span
+                          key={index}
+                          className="px-3 py-1 bg-green-100 text-green-800 text-sm rounded-full"
+                        >
+                          {service}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Content Preview */}
+                {selectedItem.content && (
+                  <div>
+                    <h3 className="text-lg font-medium text-gray-900 mb-3">Content Preview</h3>
+                    <div className="bg-gray-50 p-4 rounded-lg max-h-60 overflow-y-auto">
+                      <p className="text-sm text-gray-700 whitespace-pre-wrap">
+                        {selectedItem.content.substring(0, 1000)}
+                        {selectedItem.content.length > 1000 && '...'}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Metadata */}
+                <div>
+                  <h3 className="text-lg font-medium text-gray-900 mb-3">Metadata</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                    <div>
+                      <label className="font-medium text-gray-600">Crawled By</label>
+                      <p className="text-gray-900">{selectedItem.crawledBy?.name} ({selectedItem.crawledBy?.email})</p>
+                    </div>
+                    <div>
+                      <label className="font-medium text-gray-600">Vector ID</label>
+                      <p className="text-gray-900">{selectedItem.vectorId || 'Not stored'}</p>
+                    </div>
+                    <div>
+                      <label className="font-medium text-gray-600">Created At</label>
+                      <p className="text-gray-900">{new Date(selectedItem.createdAt).toLocaleString()}</p>
+                    </div>
+                    <div>
+                      <label className="font-medium text-gray-600">Updated At</label>
+                      <p className="text-gray-900">{new Date(selectedItem.updatedAt).toLocaleString()}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

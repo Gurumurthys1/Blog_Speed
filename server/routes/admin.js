@@ -1,4 +1,5 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import User from '../models/User.js';
 import OnboardingData from '../models/OnboardingData.js';
 import CrawledData from '../models/CrawledData.js';
@@ -32,7 +33,7 @@ router.get('/dashboard', async (req, res) => {
 
     // Get recent activities
     const recentCompanies = await OnboardingData.find()
-      .populate('user', 'name email')
+      .populate('userId', 'name email')
       .sort({ createdAt: -1 })
       .limit(5)
       .select('companyName industry createdAt');
@@ -143,7 +144,7 @@ router.get('/companies', async (req, res) => {
     // Get onboarding data and crawl stats for each user
     const companiesWithDetails = await Promise.all(
       users.map(async (user) => {
-        const onboardingData = await OnboardingData.findOne({ user: user._id });
+        const onboardingData = await OnboardingData.findOne({ userId: user._id });
         const crawlStats = await CrawledData.aggregate([
           { $match: { crawledBy: user._id } },
           {
@@ -176,7 +177,7 @@ router.get('/companies', async (req, res) => {
             ? {
                 companyName: onboardingData.companyName,
                 industry: onboardingData.industry,
-                website: onboardingData.website,
+                websiteUrl: onboardingData.websiteUrl,
                 targetAudience: onboardingData.targetAudience,
                 completedAt: onboardingData.createdAt,
               }
@@ -229,7 +230,7 @@ router.get('/companies/:userId', async (req, res) => {
     }
 
     // Get onboarding data
-    const onboardingData = await OnboardingData.findOne({ user: userId });
+    const onboardingData = await OnboardingData.findOne({ userId: userId });
 
     // Get all crawled data for this user
     const crawledData = await CrawledData.find({ crawledBy: userId })
@@ -307,8 +308,19 @@ router.get('/crawled-data', async (req, res) => {
     }
 
     if (userId) {
-      query.crawledBy = userId;
+      try {
+        query.crawledBy = new mongoose.Types.ObjectId(userId);
+        console.log(`🔍 Filtering crawled data by userId: ${userId}`);
+      } catch (error) {
+        console.error(`❌ Invalid userId format: ${userId}`);
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid userId format',
+        });
+      }
     }
+
+    console.log('🔍 Crawled data query:', query);
 
     if (search) {
       query.$or = [

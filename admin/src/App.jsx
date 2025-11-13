@@ -3,6 +3,7 @@ import { AdminAuthProvider, useAdminAuth } from './context/AdminAuthContext';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Companies from './pages/Companies';
+import CompanyDetails from './pages/CompanyDetails';
 import CrawledData from './pages/CrawledData';
 
 const AdminProtectedRoute = ({ children }) => {
@@ -41,6 +42,14 @@ function App() {
           element={
             <AdminProtectedRoute>
               <Companies />
+            </AdminProtectedRoute>
+          }
+        />
+        <Route
+          path="/companies/:userId"
+          element={
+            <AdminProtectedRoute>
+              <CompanyDetails />
             </AdminProtectedRoute>
           }
         />
