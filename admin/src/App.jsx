@@ -1,10 +1,15 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { AdminAuthProvider, useAdminAuth } from './context/AdminAuthContext';
+import Layout from './components/Layout';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Companies from './pages/Companies';
 import CompanyDetails from './pages/CompanyDetails';
 import CrawledData from './pages/CrawledData';
+import SerpAnalysis from './pages/SerpAnalysis';
+import KeywordClusters from './pages/KeywordClusters';
+import TopicGaps from './pages/TopicGaps';
+import AIAnalytics from './pages/AIAnalytics';
 
 const AdminProtectedRoute = ({ children }) => {
   const { admin, loading } = useAdminAuth();
@@ -21,7 +26,7 @@ const AdminProtectedRoute = ({ children }) => {
     return <Navigate to="/login" />;
   }
 
-  return children;
+  return <Layout>{children}</Layout>;
 };
 
 function App() {
@@ -58,6 +63,38 @@ function App() {
           element={
             <AdminProtectedRoute>
               <CrawledData />
+            </AdminProtectedRoute>
+          }
+        />
+        <Route
+          path="/serp-analysis"
+          element={
+            <AdminProtectedRoute>
+              <SerpAnalysis />
+            </AdminProtectedRoute>
+          }
+        />
+        <Route
+          path="/keyword-clusters"
+          element={
+            <AdminProtectedRoute>
+              <KeywordClusters />
+            </AdminProtectedRoute>
+          }
+        />
+        <Route
+          path="/topic-gaps"
+          element={
+            <AdminProtectedRoute>
+              <TopicGaps />
+            </AdminProtectedRoute>
+          }
+        />
+        <Route
+          path="/ai-analytics"
+          element={
+            <AdminProtectedRoute>
+              <AIAnalytics />
             </AdminProtectedRoute>
           }
         />

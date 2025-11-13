@@ -8,6 +8,10 @@ import Signup from './pages/Signup';
 import Onboarding from './pages/Onboarding';
 import Dashboard from './pages/Dashboard';
 import Blogs from './pages/Blogs';
+import ContentOpportunities from './pages/ContentOpportunities';
+import KeywordInsights from './pages/KeywordInsights';
+import CompetitorAnalysis from './pages/CompetitorAnalysis';
+import TopicGenerator from './pages/TopicGenerator';
 
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {
@@ -104,6 +108,38 @@ function App() {
               element={
                 <OnboardingRoute>
                   <Blogs />
+                </OnboardingRoute>
+              }
+            />
+            <Route
+              path="/content-opportunities"
+              element={
+                <OnboardingRoute>
+                  <ContentOpportunities />
+                </OnboardingRoute>
+              }
+            />
+            <Route
+              path="/keyword-insights"
+              element={
+                <OnboardingRoute>
+                  <KeywordInsights />
+                </OnboardingRoute>
+              }
+            />
+            <Route
+              path="/competitor-analysis"
+              element={
+                <OnboardingRoute>
+                  <CompetitorAnalysis />
+                </OnboardingRoute>
+              }
+            />
+            <Route
+              path="/topic-generator"
+              element={
+                <OnboardingRoute>
+                  <TopicGenerator />
                 </OnboardingRoute>
               }
             />

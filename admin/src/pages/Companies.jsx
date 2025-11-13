@@ -33,6 +33,7 @@ const Companies = () => {
       });
 
       console.log('Companies API response:', response.data); // Debug log
+      console.log('First company onboarding data:', response.data.data[0]?.onboarding); // Debug onboarding
       setCompanies(response.data.data);
       setPagination(response.data.pagination);
     } catch (error) {

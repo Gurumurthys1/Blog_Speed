@@ -3,6 +3,8 @@ import { body, validationResult } from 'express-validator';
 import OnboardingData from '../models/OnboardingData.js';
 import User from '../models/User.js';
 import { protect } from '../middleware/auth.js';
+import { generateFAQQuestions, validateFAQResponses } from '../services/faqGenerator.js';
+import { upload, getFileUrl } from '../services/fileUpload.js';
 
 const router = express.Router();
 
@@ -133,53 +135,122 @@ router.post(
 );
 
 // @route   POST /api/onboarding/generate-faq
-// @desc    Generate FAQ questions based on onboarding data (placeholder for AI integration)
+// @desc    Generate FAQ questions based on company data
 // @access  Private
 router.post('/generate-faq', protect, async (req, res) => {
   try {
     const onboarding = await OnboardingData.findOne({ userId: req.user._id });
-
+    
     if (!onboarding) {
       return res.status(404).json({
         success: false,
-        message: 'Please complete the onboarding form first',
+        message: 'Onboarding data not found. Please complete basic onboarding first.',
       });
     }
 
-    // TODO: Replace with actual AI generation
-    // For now, return placeholder questions
-    const faqQuestions = [
-      {
-        question: `What makes ${onboarding.companyName} unique in the ${onboarding.industry} industry?`,
-        answer: '',
-      },
-      {
-        question: `How do ${onboarding.companyName}'s services benefit customers?`,
-        answer: '',
-      },
-      {
-        question: `What is the core value proposition of ${onboarding.companyName}?`,
-        answer: '',
-      },
-      {
-        question: `How does ${onboarding.companyName} stay ahead of competitors?`,
-        answer: '',
-      },
-      {
-        question: `What are the future plans and vision for ${onboarding.companyName}?`,
-        answer: '',
-      },
-    ];
+    // Generate FAQ questions
+    const faqQuestions = await generateFAQQuestions(onboarding);
+    
+    // Update onboarding data with generated questions
+    onboarding.faqResponses = faqQuestions;
+    await onboarding.save();
 
     res.json({
       success: true,
-      questions: faqQuestions,
+      message: 'FAQ questions generated successfully',
+      data: faqQuestions,
     });
   } catch (error) {
     console.error('Generate FAQ error:', error);
     res.status(500).json({
       success: false,
-      message: 'Server error',
+      message: 'Failed to generate FAQ questions',
+    });
+  }
+});
+
+// @route   PUT /api/onboarding/faq-responses
+// @desc    Submit FAQ responses
+// @access  Private
+router.put('/faq-responses', protect, async (req, res) => {
+  try {
+    const { faqResponses } = req.body;
+    
+    // Validate FAQ responses
+    const validation = validateFAQResponses(faqResponses);
+    if (!validation.valid) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid FAQ responses',
+        errors: validation.errors,
+      });
+    }
+
+    // Update onboarding data
+    const onboarding = await OnboardingData.findOne({ userId: req.user._id });
+    if (!onboarding) {
+      return res.status(404).json({
+        success: false,
+        message: 'Onboarding data not found',
+      });
+    }
+
+    onboarding.faqResponses = faqResponses;
+    onboarding.completed = true; // Mark as completed when FAQ is submitted
+    await onboarding.save();
+
+    // Update user onboarding status
+    await User.findByIdAndUpdate(req.user._id, { isOnboarded: true });
+
+    res.json({
+      success: true,
+      message: 'FAQ responses saved successfully',
+      data: onboarding,
+    });
+  } catch (error) {
+    console.error('FAQ responses error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to save FAQ responses',
+    });
+  }
+});
+
+// @route   POST /api/onboarding/upload-brochure
+// @desc    Upload brochure file
+// @access  Private
+router.post('/upload-brochure', protect, upload.single('brochure'), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: 'No file uploaded',
+      });
+    }
+
+    const fileUrl = getFileUrl(req.user._id.toString(), req.file.filename);
+    
+    // Update onboarding data with brochure URL
+    await OnboardingData.findOneAndUpdate(
+      { userId: req.user._id },
+      { brochureUrl: fileUrl },
+      { upsert: true, new: true }
+    );
+
+    res.json({
+      success: true,
+      message: 'Brochure uploaded successfully',
+      data: {
+        filename: req.file.filename,
+        url: fileUrl,
+        size: req.file.size,
+      },
+    });
+  } catch (error) {
+    console.error('Upload brochure error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to upload brochure',
     });
   }
 });

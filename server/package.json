@@ -6,7 +6,11 @@
   "type": "module",
   "scripts": {
     "dev": "nodemon server.js",
-    "start": "node server.js"
+    "start": "node server.js",
+    "test:ai": "node test-ai-services.js",
+    "test:ai:mock": "node test-ai-services-mock.js",
+    "test:ai:examples": "node test-ai-services.js --examples",
+    "test:ai:endpoints": "node test-ai-services-mock.js --endpoints"
   },
   "dependencies": {
     "@pinecone-database/pinecone": "^6.1.3",
@@ -27,7 +31,8 @@
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.8.4",
     "multer": "^1.4.5-lts.1",
-    "openai": "^6.8.1"
+    "openai": "^6.8.1",
+    "serpapi": "^2.1.0"
   },
   "devDependencies": {
     "nodemon": "^3.1.7"

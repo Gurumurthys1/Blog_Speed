@@ -17,6 +17,14 @@ import onboardingRoutes from './routes/onboarding.js';
 import blogRoutes from './routes/blog.js';
 import crawlerRoutes from './routes/crawler.js';
 import adminRoutes from './routes/admin.js';
+import topicGenerationRoutes from './routes/topicGeneration.js';
+
+// Import file upload utilities
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 // Import services
 import { initPinecone } from './services/vectorDB.js';
@@ -80,12 +88,16 @@ initPinecone().catch((err) => {
   console.warn('⚠️  Vector DB initialization failed:', err.message);
 });
 
+// Serve uploaded files
+app.use('/api/files', express.static(path.join(__dirname, 'uploads')));
+
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/onboarding', onboardingRoutes);
 app.use('/api/blogs', blogRoutes);
 app.use('/api/crawler', crawlerRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/topics', topicGenerationRoutes);
 
 // Health check route
 app.get('/api/health', (req, res) => {

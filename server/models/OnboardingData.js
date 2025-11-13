@@ -39,31 +39,44 @@ const onboardingDataSchema = new mongoose.Schema(
     targetAudience: {
       type: String,
     },
+    // Social Media Profiles
+    socialProfiles: {
+      linkedin: { type: String },
+      twitter: { type: String },
+      facebook: { type: String },
+      instagram: { type: String },
+      youtube: { type: String },
+    },
+    // Brochure and Marketing Materials
+    brochureUrl: {
+      type: String,
+    },
+    salesMaterials: [{
+      name: String,
+      url: String,
+      type: String, // 'pdf', 'image', 'document'
+    }],
+    // Preferred Keywords
+    preferredKeywords: {
+      type: [String],
+      default: [],
+    },
+    // Language and Localization
+    language: {
+      type: String,
+      default: 'English',
+    },
+    // Important Dates
+    importantDates: [{
+      date: String,
+      event: String,
+    }],
     // Step 2: Branding & Content
     tone: {
       type: String,
       enum: ['Professional', 'Casual', 'Technical', 'Friendly', 'Authoritative'],
       default: 'Professional',
     },
-    preferredKeywords: {
-      type: [String],
-      default: [],
-    },
-    language: {
-      type: String,
-      default: 'English',
-    },
-    // Step 3: Additional Materials
-    brochureUrl: {
-      type: String,
-    },
-    importantDates: [
-      {
-        date: Date,
-        event: String,
-        description: String,
-      },
-    ],
     // Step 4: FAQ Responses (AI-generated questions)
     faqResponses: [
       {
