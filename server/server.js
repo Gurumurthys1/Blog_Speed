@@ -18,6 +18,7 @@ import blogRoutes from './routes/blog.js';
 import crawlerRoutes from './routes/crawler.js';
 import adminRoutes from './routes/admin.js';
 import topicGenerationRoutes from './routes/topicGeneration.js';
+import workflowRoutes from './routes/workflow.js';
 
 // Import file upload utilities
 import path from 'path';
@@ -45,7 +46,7 @@ app.use('/api/', limiter);
 // CORS configuration
 const allowedOrigins = process.env.CLIENT_URL 
   ? process.env.CLIENT_URL.split(',').map(url => url.trim())
-  : ['http://localhost:3000'];
+  : ['http://localhost:3000', 'http://localhost:5173'];
 
 app.use(
   cors({
@@ -98,8 +99,13 @@ app.use('/api/blogs', blogRoutes);
 app.use('/api/crawler', crawlerRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/topics', topicGenerationRoutes);
+app.use('/api/workflow', workflowRoutes);
 
 // Health check route
+app.get('/health', (req, res) => {
+  res.json({ status: 'ok', message: 'Blogspeed API is running' });
+});
+
 app.get('/api/health', (req, res) => {
   res.json({ status: 'OK', message: 'Blogspeed API is running' });
 });
@@ -121,9 +127,10 @@ app.use((req, res) => {
   });
 });
 
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5001;
 
 app.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
   console.log(`🌐 Environment: ${process.env.NODE_ENV}`);
+  console.log(`📝 Workflow API available at http://localhost:${PORT}/api/workflow`);
 });

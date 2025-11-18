@@ -1,0 +1,315 @@
+{
+  "stage1_serp_analysis": {
+    "input": {
+      "keywords": ["digital marketing", "SEO", "content strategy"]
+    },
+    "output": {
+      "success": true,
+      "data": {
+        "keywordsAnalyzed": [
+          {
+            "keyword": "digital marketing",
+            "searchVolume": 8500,
+            "cpc": 2.45,
+            "competition": 0.72,
+            "difficulty": "high"
+          },
+          {
+            "keyword": "SEO",
+            "searchVolume": 6200,
+            "cpc": 3.15,
+            "competition": 0.85,
+            "difficulty": "high"
+          },
+          {
+            "keyword": "content strategy",
+            "searchVolume": 3400,
+            "cpc": 1.80,
+            "competition": 0.58,
+            "difficulty": "medium"
+          }
+        ],
+        "avgCompetition": 0.72,
+        "competitors": [
+          {
+            "domain": "hubspot.com",
+            "title": "The Ultimate Guide to Digital Marketing",
+            "description": "Learn digital marketing strategies and tactics...",
+            "position": 1,
+            "authority": 92,
+            "backlinks": 4500
+          },
+          {
+            "domain": "semrush.com",
+            "title": "Digital Marketing Guide 2024",
+            "description": "Complete guide to digital marketing channels...",
+            "position": 2,
+            "authority": 88,
+            "backlinks": 3200
+          }
+        ],
+        "opportunities": [
+          "High search volume for 'digital marketing' - good target",
+          "Moderate competition for 'content strategy' - good opportunity"
+        ]
+      }
+    }
+  },
+  "stage2_keyword_clustering": {
+    "input": {
+      "keywords": ["digital marketing", "SEO", "content strategy", "social media marketing", "email marketing"],
+      "serpData": null
+    },
+    "output": {
+      "success": true,
+      "data": {
+        "clusters": [
+          {
+            "theme": "Core Digital Marketing",
+            "keywords": ["digital marketing", "SEO", "content strategy"],
+            "avgSearchVolume": 6033,
+            "avgCompetition": 0.72,
+            "similarity": 0.88,
+            "description": "Main digital marketing channels and strategies"
+          },
+          {
+            "theme": "Social & Email Marketing",
+            "keywords": ["social media marketing", "email marketing"],
+            "avgSearchVolume": 4100,
+            "avgCompetition": 0.65,
+            "similarity": 0.82,
+            "description": "Direct communication and engagement channels"
+          }
+        ],
+        "totalKeywords": 5
+      }
+    }
+  },
+  "stage3_topic_gaps": {
+    "input": {
+      "clusters": [
+        {
+          "theme": "Core Digital Marketing",
+          "keywords": ["digital marketing", "SEO", "content strategy"],
+          "avgSearchVolume": 6033,
+          "avgCompetition": 0.72,
+          "similarity": 0.88
+        }
+      ],
+      "serpData": null
+    },
+    "output": {
+      "success": true,
+      "data": {
+        "gaps": [
+          {
+            "topic": "Complete Guide to Digital Marketing 2024",
+            "description": "Comprehensive guide covering all aspects of digital marketing",
+            "opportunityScore": 88,
+            "relatedKeywords": ["digital marketing", "SEO", "content strategy"],
+            "competitorCount": 5,
+            "recommendedContentType": "Guide",
+            "rationale": "High search volume with moderate competition"
+          },
+          {
+            "topic": "SEO Best Practices for 2024",
+            "description": "In-depth guide on latest SEO techniques",
+            "opportunityScore": 82,
+            "relatedKeywords": ["SEO", "search engine optimization"],
+            "competitorCount": 8,
+            "recommendedContentType": "Guide",
+            "rationale": "Very competitive but high search volume"
+          },
+          {
+            "topic": "Social Media Marketing Strategy for Beginners",
+            "description": "Step-by-step guide to building social media strategy",
+            "opportunityScore": 75,
+            "relatedKeywords": ["social media marketing"],
+            "competitorCount": 3,
+            "recommendedContentType": "Tutorial",
+            "rationale": "Lower competition with growing interest"
+          }
+        ],
+        "totalGaps": 3
+      }
+    }
+  },
+  "stage4_generate_topics": {
+    "input": {
+      "gaps": [
+        {
+          "topic": "Complete Guide to Digital Marketing 2024",
+          "description": "Comprehensive guide covering all aspects",
+          "opportunityScore": 88,
+          "relatedKeywords": ["digital marketing", "SEO"],
+          "competitorCount": 5,
+          "recommendedContentType": "Guide",
+          "rationale": "High search volume"
+        }
+      ],
+      "clusters": [],
+      "preferences": {}
+    },
+    "output": {
+      "success": true,
+      "data": {
+        "topics": [
+          {
+            "id": "topic-1",
+            "title": "Complete Guide to Digital Marketing 2024: Strategies, Tools & Best Practices",
+            "description": "Comprehensive guide covering all aspects of digital marketing",
+            "status": "ready",
+            "estimatedLength": 3500,
+            "difficulty": "hard",
+            "keywords": ["digital marketing", "SEO", "content strategy"],
+            "outline": [
+              "Introduction: What is Digital Marketing?",
+              "Chapter 1: SEO Fundamentals",
+              "Chapter 2: Content Marketing Strategy",
+              "Chapter 3: Social Media Marketing",
+              "Chapter 4: Email Marketing",
+              "Chapter 5: Paid Advertising",
+              "Chapter 6: Analytics & Measurement",
+              "Conclusion: Getting Started"
+            ]
+          },
+          {
+            "id": "topic-2",
+            "title": "SEO Best Practices 2024: Complete Technical & On-Page Guide",
+            "description": "In-depth guide on latest SEO techniques",
+            "status": "ready",
+            "estimatedLength": 2800,
+            "difficulty": "hard",
+            "keywords": ["SEO", "search engine optimization"],
+            "outline": [
+              "Introduction to SEO",
+              "Technical SEO Basics",
+              "On-Page Optimization",
+              "Off-Page SEO & Backlinks",
+              "Content Optimization",
+              "Local SEO",
+              "Conclusion"
+            ]
+          }
+        ],
+        "totalTopics": 2
+      }
+    }
+  },
+  "stage5_generate_content": {
+    "input": {
+      "topicId": "topic-1",
+      "prompt": "Write a comprehensive guide to digital marketing 2024",
+      "resources": [
+        {
+          "title": "HubSpot Digital Marketing Guide",
+          "url": "https://blog.hubspot.com/marketing/digital-marketing"
+        }
+      ],
+      "preferences": {}
+    },
+    "output": {
+      "success": true,
+      "data": {
+        "id": "topic-1",
+        "title": "Complete Guide to Digital Marketing 2024",
+        "content": "# Complete Guide to Digital Marketing 2024\n\n## Introduction\nDigital marketing encompasses all marketing efforts using the internet. In 2024, it's essential for business success.\n\n## Chapter 1: SEO Fundamentals\nSearch Engine Optimization is the practice of optimizing your website to rank higher in search results.\n\n### Key SEO Components\n- Technical SEO: Site speed, mobile responsiveness, XML sitemaps\n- On-Page SEO: Keywords, meta tags, content quality\n- Off-Page SEO: Backlinks, social signals, brand mentions\n\n## Chapter 2: Content Marketing\nContent is king. A solid strategy drives traffic and builds authority.\n\n### Content Types\n- Blog posts (2000+ words)\n- Video content (YouTube)\n- Infographics\n- Whitepapers & case studies\n\n## Chapter 3: Social Media Marketing\nWith 5.3+ billion users, social media is crucial.\n\n### Platform Strategies\n- Facebook: Community building\n- Instagram: Visual content\n- LinkedIn: B2B focus\n- TikTok: Viral potential\n\n## Chapter 4: Email Marketing\nEmail has an ROI of $42 for every $1 spent.\n\n### Email Strategy\n- List building\n- Welcome series\n- Newsletter campaigns\n- Automation\n\n## Chapter 5: Paid Advertising\nAccelerate results with paid ads.\n\n### Channels\n- Google Ads\n- Facebook/Instagram Ads\n- LinkedIn Ads\n- YouTube Ads\n\n## Chapter 6: Analytics\nData-driven decisions lead to better results.\n\n### Key Metrics\n- Traffic metrics\n- Conversion metrics\n- Engagement metrics\n\n## Conclusion\nStart with SEO, build content, launch social media, and scale with paid ads. Measure everything and optimize continuously.",
+        "wordCount": 2847,
+        "seoScore": 92,
+        "readability": "Easy",
+        "sources": [
+          {
+            "title": "HubSpot Digital Marketing Guide",
+            "url": "https://blog.hubspot.com/marketing/digital-marketing"
+          }
+        ]
+      }
+    }
+  },
+  "alternative_examples": {
+    "ecommerce": {
+      "keywords": ["best running shoes", "shoe reviews", "athletic footwear"],
+      "topic": "The Ultimate Guide to Choosing the Best Running Shoes",
+      "contentType": "Product guide with reviews",
+      "wordCount": 3200,
+      "seoScore": 88
+    },
+    "saas": {
+      "keywords": ["project management software", "team collaboration tools"],
+      "topic": "Best Project Management Software 2024: Complete Comparison",
+      "contentType": "Comparison guide",
+      "wordCount": 2800,
+      "seoScore": 85
+    },
+    "local_business": {
+      "keywords": ["plumber near me", "emergency plumbing"],
+      "topic": "Complete Guide to Plumbing Services",
+      "contentType": "Service guide",
+      "wordCount": 2000,
+      "seoScore": 80
+    },
+    "health_fitness": {
+      "keywords": ["weight loss tips", "fitness routine", "healthy diet"],
+      "topic": "Complete Guide to Weight Loss: Science-Based Strategies",
+      "contentType": "How-to guide",
+      "wordCount": 2500,
+      "seoScore": 87
+    },
+    "finance": {
+      "keywords": ["personal finance", "investing for beginners", "budgeting tips"],
+      "topic": "Beginner's Guide to Personal Finance and Investing",
+      "contentType": "Educational guide",
+      "wordCount": 3000,
+      "seoScore": 89
+    }
+  },
+  "test_keywords": [
+    "digital marketing",
+    "SEO",
+    "content strategy",
+    "social media marketing",
+    "email marketing",
+    "paid advertising",
+    "web design",
+    "mobile app development",
+    "artificial intelligence",
+    "machine learning",
+    "cloud computing",
+    "cybersecurity",
+    "data analytics",
+    "blockchain",
+    "cryptocurrency"
+  ],
+  "validation_rules": {
+    "keywords": {
+      "min": 1,
+      "max": 10,
+      "type": "array"
+    },
+    "searchVolume": {
+      "min": 100,
+      "max": 1000000,
+      "type": "number"
+    },
+    "competition": {
+      "min": 0,
+      "max": 1,
+      "type": "number"
+    },
+    "opportunityScore": {
+      "min": 0,
+      "max": 100,
+      "type": "number"
+    },
+    "wordCount": {
+      "min": 500,
+      "max": 5000,
+      "type": "number"
+    },
+    "seoScore": {
+      "min": 0,
+      "max": 100,
+      "type": "number"
+    }
+  }
+}

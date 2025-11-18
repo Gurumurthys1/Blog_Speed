@@ -1,45 +1,40 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { FileText, Plus, TrendingUp, Eye, LogOut, Target, Layers, Search, Brain } from 'lucide-react';
+import Sidebar from '../components/Sidebar';
+import { FileText, Plus, TrendingUp, Eye, Target, Layers, Search, Brain } from 'lucide-react';
 
 const Dashboard = () => {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
-
-  const handleLogout = async () => {
-    await logout();
-    navigate('/login');
-  };
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Navigation */}
-      <nav className="bg-white shadow-sm border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-16 items-center">
-            <div className="flex items-center gap-2">
-              <div className="bg-primary-600 p-2 rounded-lg">
-                <FileText className="w-5 h-5 text-white" />
-              </div>
-              <span className="text-xl font-bold text-gray-900">Blogspeed</span>
-            </div>
-            <div className="flex items-center gap-4">
-              <span className="text-sm text-gray-600">Welcome, {user?.name}</span>
-              <button
-                onClick={handleLogout}
-                className="flex items-center gap-2 px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition"
-              >
-                <LogOut className="w-4 h-4" />
-                Logout
-              </button>
-            </div>
-          </div>
-        </div>
-      </nav>
+    <div className="min-h-screen bg-gray-50 flex">
+      {/* Sidebar */}
+      <Sidebar isOpen={sidebarOpen} setIsOpen={setSidebarOpen} />
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="flex-1 md:ml-0">
+        {/* Top Navigation */}
+        <nav className="bg-white shadow-sm border-b sticky top-0 z-20">
+          <div className="px-4 sm:px-6 lg:px-8">
+            <div className="flex justify-between h-16 items-center">
+              <div className="flex items-center gap-4">
+                <button
+                  onClick={() => setSidebarOpen(!sidebarOpen)}
+                  className="md:hidden text-gray-600 hover:text-gray-900"
+                >
+                  ☰
+                </button>
+                <span className="text-sm text-gray-600">Welcome, {user?.name}</span>
+              </div>
+            </div>
+          </div>
+        </nav>
+
+        {/* Main Content */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Welcome Banner */}
         <div className="bg-gradient-to-r from-primary-600 to-primary-700 rounded-2xl p-8 text-white mb-8">
           <h1 className="text-3xl font-bold mb-2">Welcome to your Dashboard!</h1>
@@ -128,6 +123,35 @@ const Dashboard = () => {
             AI-Powered Content Intelligence
           </h2>
           
+          {/* Featured: Complete Workflow */}
+          <div className="mb-6 p-6 bg-gradient-to-r from-indigo-50 to-purple-50 rounded-xl border-2 border-indigo-200">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <div className="bg-gradient-to-r from-indigo-600 to-purple-600 p-3 rounded-lg">
+                  <Brain className="w-8 h-8 text-white" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold text-gray-900">Complete Blog Speed Workflow</h3>
+                  <p className="text-gray-600">End-to-end AI-powered content creation pipeline</p>
+                  <div className="flex items-center gap-4 mt-2 text-sm text-gray-500">
+                    <span>🔍 SERP Analysis</span>
+                    <span>📊 Keyword Clustering</span>
+                    <span>🎯 Gap Detection</span>
+                    <span>✨ Content Generation</span>
+                    <span>📈 Monitor & Feedback</span>
+                  </div>
+                </div>
+              </div>
+              <button
+                onClick={() => navigate('/workflow')}
+                className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-6 py-3 rounded-lg hover:from-indigo-700 hover:to-purple-700 font-medium flex items-center gap-2"
+              >
+                Start Workflow
+                <Brain className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
           {/* Featured: Topic Generator */}
           <div className="mb-6 p-6 bg-gradient-to-r from-purple-50 to-blue-50 rounded-xl border-2 border-purple-200">
             <div className="flex items-center justify-between">
@@ -136,8 +160,8 @@ const Dashboard = () => {
                   <Brain className="w-8 h-8 text-white" />
                 </div>
                 <div>
-                  <h3 className="text-xl font-bold text-gray-900">AI Topic Generator</h3>
-                  <p className="text-gray-600">Generate data-driven topics using complete AI analysis</p>
+                  <h3 className="text-xl font-bold text-gray-900">Quick Topic Generator</h3>
+                  <p className="text-gray-600">Generate data-driven topics using AI analysis</p>
                   <div className="flex items-center gap-4 mt-2 text-sm text-gray-500">
                     <span>✨ SERP Analysis</span>
                     <span>🎯 Gap Detection</span>
@@ -220,6 +244,7 @@ const Dashboard = () => {
               <span className="text-primary-600">✓</span> Custom blog page builder
             </li>
           </ul>
+        </div>
         </div>
       </div>
     </div>

@@ -12,6 +12,19 @@ import ContentOpportunities from './pages/ContentOpportunities';
 import KeywordInsights from './pages/KeywordInsights';
 import CompetitorAnalysis from './pages/CompetitorAnalysis';
 import TopicGenerator from './pages/TopicGenerator';
+import SerpAnalysis from './pages/SerpAnalysis';
+import KeywordClusters from './pages/KeywordClusters';
+import TopicGaps from './pages/TopicGaps';
+import AIAnalytics from './pages/AIAnalytics';
+
+// Workflow Pages
+import WorkflowPage from './pages/WorkflowPage';
+import SerpAnalysisPage from './pages/SerpAnalysisPage';
+import KeywordClusteringPage from './pages/KeywordClusteringPage';
+import TopicGapPage from './pages/TopicGapPage';
+import GenerateContentPage from './pages/GenerateContentPage';
+import MonitorPage from './pages/MonitorPage';
+import ApiTestPage from './pages/ApiTestPage';
 
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {
@@ -141,6 +154,94 @@ function App() {
                 <OnboardingRoute>
                   <TopicGenerator />
                 </OnboardingRoute>
+              }
+            />
+            <Route
+              path="/serp-analysis"
+              element={
+                <OnboardingRoute>
+                  <SerpAnalysis />
+                </OnboardingRoute>
+              }
+            />
+            <Route
+              path="/keyword-clusters"
+              element={
+                <OnboardingRoute>
+                  <KeywordClusters />
+                </OnboardingRoute>
+              }
+            />
+            <Route
+              path="/topic-gaps"
+              element={
+                <OnboardingRoute>
+                  <TopicGaps />
+                </OnboardingRoute>
+              }
+            />
+            <Route
+              path="/ai-analytics"
+              element={
+                <OnboardingRoute>
+                  <AIAnalytics />
+                </OnboardingRoute>
+              }
+            />
+            <Route
+              path="/workflow"
+              element={
+                <OnboardingRoute>
+                  <WorkflowPage />
+                </OnboardingRoute>
+              }
+            />
+            <Route
+              path="/workflow/serp-analysis"
+              element={
+                <OnboardingRoute>
+                  <SerpAnalysisPage />
+                </OnboardingRoute>
+              }
+            />
+            <Route
+              path="/workflow/keyword-clustering"
+              element={
+                <OnboardingRoute>
+                  <KeywordClusteringPage />
+                </OnboardingRoute>
+              }
+            />
+            <Route
+              path="/workflow/topic-gaps"
+              element={
+                <OnboardingRoute>
+                  <TopicGapPage />
+                </OnboardingRoute>
+              }
+            />
+            <Route
+              path="/workflow/generate-content"
+              element={
+                <OnboardingRoute>
+                  <GenerateContentPage />
+                </OnboardingRoute>
+              }
+            />
+            <Route
+              path="/workflow/monitor"
+              element={
+                <OnboardingRoute>
+                  <MonitorPage />
+                </OnboardingRoute>
+              }
+            />
+            <Route
+              path="/api-test"
+              element={
+                <ProtectedRoute>
+                  <ApiTestPage />
+                </ProtectedRoute>
               }
             />
             <Route path="/" element={<HomeRoute />} />

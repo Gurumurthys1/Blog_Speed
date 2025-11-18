@@ -64,7 +64,7 @@ const onboardingDataSchema = new mongoose.Schema(
     // Language and Localization
     language: {
       type: String,
-      default: 'English',
+      default: 'en',
     },
     // Important Dates
     importantDates: [{
